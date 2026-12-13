@@ -28,3 +28,4 @@ patch code=200 bytes=115490
 >> gradle start
 !! FAIL line 45 rc=1
 apk step done
+apk step done
