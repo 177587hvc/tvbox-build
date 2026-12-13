@@ -12,4 +12,19 @@ Filesystem      Size  Used Avail Use% Mounted on
 >> cloning
 Cloning into 'TVBoxOSC'...
 >> clone rc=0
+>> checkout
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 89ec1b75 Merge branch 'dev'
+>> checkout rc=0
+== stage: patch
+patch code=200 bytes=115490
+/tmp/source.patch: OK
+-rw-r--r-- 1 runner runner 18183 Dec 13 14:28 app/src/main/java/com/github/tvbox/osc/api/BiliDanmaku.java
+== stage: tweak
+9:        versionCode 3
+10:        versionName '1.0.20-danmu'
+== stage: build
+>> gradle start
+!! FAIL line 45 rc=1
 apk step done
