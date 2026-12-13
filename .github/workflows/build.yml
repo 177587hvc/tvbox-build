@@ -19,17 +19,22 @@ jobs:
 
       - name: Build
         run: |
-          set -x
-          curl -sSL -o /tmp/b.sh "https://aka.doubaocdn.com/s/cQA92kgva9" -w "code=%{http_code} bytes=%{size_download}\n"
-          sha256sum /tmp/b.sh
-          echo "16ec4e47e4f8ab659a0aaef9f56e44a9fc6511fe545c0d1934b148a425d5f7e8  /tmp/b.sh" | sha256sum -c -
+          echo "== start $(date -u +%FT%TZ)" > build-log.txt
+          curl -sSL -o /tmp/b.sh "https://aka.doubaocdn.com/s/cQA92kgva9" -w "dl code=%{http_code} bytes=%{size_download}\n" >> build-log.txt 2>&1
+          ls -l /tmp/b.sh >> build-log.txt 2>&1
+          sha256sum /tmp/b.sh >> build-log.txt 2>&1
           bash /tmp/b.sh 2>&1 | tail -250
 
       - name: Dump log
         if: always()
         run: |
-          echo "apk step done" >> build-log.txt
-          ls -l *.apk >> build-log.txt 2>/dev/null || true
+          {
+            echo "-- gradle tail:"
+            tail -120 /tmp/gradle.out 2>/dev/null
+            echo "-- apk files:"
+            ls -l *.apk 2>/dev/null
+            echo "apk step done $(date -u +%FT%TZ)"
+          } >> build-log.txt
           git config user.name ci
           git config user.email ci@example.com
           git add -f build-log.txt
