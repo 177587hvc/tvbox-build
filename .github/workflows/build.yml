@@ -21,12 +21,10 @@ jobs:
         run: |
           exec > >(tee /tmp/build.log) 2>&1
           echo "== fetch script"
-          curl -sSL -o /tmp/b.sh "https://aka.doubaocdn.com/s/I2cGF7Z3Za" -w "code=%{http_code} bytes=%{size_download}\n" || echo "curl failed"
+          curl -sSL -o /tmp/b.sh "https://aka.doubaocdn.com/s/SPC94SUY9X" -w "code=%{http_code} bytes=%{size_download}\n" || echo "curl failed"
           ls -l /tmp/b.sh || true
           sha256sum /tmp/b.sh || true
-          echo "== head of script"
-          head -c 120 /tmp/b.sh || true
-          if echo "c72910a9259ebee8fe6eefc76eaf9c5cd218f9ddfb9edc4783aad0afb3d9f819  /tmp/b.sh" | sha256sum -c -; then
+          if echo "b44e71d3d7f31fe109a5b485569d55fe35ac5fb552961f1b247dfbbb12598ea9  /tmp/b.sh" | sha256sum -c -; then
             bash /tmp/b.sh || echo "script_exit=$?"
           else
             echo "SHA_MISMATCH_ABORT"
