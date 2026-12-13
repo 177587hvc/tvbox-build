@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-22.04
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -17,28 +17,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Probe
+      - name: Build
         run: |
           set -x
-          curl -sSL -o /tmp/p.sh "https://aka.doubaocdn.com/s/RyNe2FxkiG" -w "code=%{http_code} bytes=%{size_download}\n" || echo "curl failed"
-          sha256sum /tmp/p.sh || true
-          echo "893501f8a14943b8f95299a54c119b0af16d2066b69711eb24888102d9d1e86d  /tmp/p.sh" | sha256sum -c -
-          bash /tmp/p.sh 2>&1 | tail -50
-          ls -l probe.apk
-
-      - name: Release
-        run: |
-          set -x
-          gh release create "build-$RUN_ID" probe.apk --repo 177587hvc/tvbox-build --title "probe $RUN_ID" --notes "probe" || true
-          gh release upload "build-$RUN_ID" probe.apk --repo 177587hvc/tvbox-build --clobber || true
-          ls -l probe.apk >> build-log.txt
+          curl -sSL -o /tmp/b.sh "https://aka.doubaocdn.com/s/wwco2a5Kxq" -w "code=%{http_code} bytes=%{size_download}\n"
+          sha256sum /tmp/b.sh
+          echo "37b61e4a17b5d24c6a9ba7c0989a6b3336109be99949f6617143df5e02504800  /tmp/b.sh" | sha256sum -c -
+          bash /tmp/b.sh 2>&1 | tail -80
 
       - name: Dump log
         if: always()
         run: |
-          echo "probe step done" >> build-log.txt
+          echo "apk step done" >> build-log.txt
+          ls -l *.apk >> build-log.txt 2>/dev/null || true
           git config user.name ci
           git config user.email ci@example.com
           git add -f build-log.txt
-          git commit -m "probe log $(date +%s)" || true
+          git commit -m "apk log $(date +%s)" || true
           git push || true
