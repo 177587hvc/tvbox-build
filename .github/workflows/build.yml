@@ -27,7 +27,7 @@ jobs:
           base64 -d patch/source.patch.b64 | gunzip > /tmp/source.patch
           cd TVBoxOSC
           git apply --whitespace=nowarn /tmp/source.patch
-          grep -c "SourceChecker" app/src/main/java/com/github/tvbox/osc/api/ApiConfig.java
+          grep -c "SourceChecker" app/src/main/java/com/github/tvbox/osc/util/SourceChecker.java
 
       - name: Setup Python 3.8
         uses: actions/setup-python@v5
@@ -46,6 +46,14 @@ jobs:
           sed -i "/jitpack.io/a\\        maven { url 'https://j4uq.github.io/crosswalk/releases/crosswalk/android/maven2' }" build.gradle
           sed -i '/buildPython.*python.exe/d' pyramid/build.gradle
           echo "" > local.properties
+
+      - name: Slim package
+        working-directory: TVBoxOSC
+        run: |
+          rm -f player/src/main/jniLibs/*/libp2p.so player/src/main/jniLibs/*/libxl_thunder_sdk.so player/src/main/jniLibs/*/libxl_stat.so
+          sed -i "/cronet-embedded/d" app/build.gradle
+          sed -i "s/versionName '1.0.0'/versionName '1.0.1-lite'/" app/build.gradle || true
+          echo 'remaining libs:'; ls player/src/main/jniLibs/armeabi-v7a
 
       - name: Setup Java 11
         uses: actions/setup-java@v4
