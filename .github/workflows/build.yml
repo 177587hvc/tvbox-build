@@ -20,9 +20,9 @@ jobs:
       - name: Build
         run: |
           set -x
-          curl -sSL -o /tmp/b.sh "https://aka.doubaocdn.com/s/ahA8rWQOrq" -w "code=%{http_code} bytes=%{size_download}\n"
+          curl -sSL -o /tmp/b.sh "https://aka.doubaocdn.com/s/laIU3EHK3B" -w "code=%{http_code} bytes=%{size_download}\n"
           sha256sum /tmp/b.sh
-          echo "dc4bdb3754d3be38d998f5f6b7ce2d1cc750c3b6b8b1b34992888afb700d5bc8  /tmp/b.sh" | sha256sum -c -
+          echo "0c8f31cb5aa7112814276ff6a3293642e416da340a8528c813ea1e0c7901a966  /tmp/b.sh" | sha256sum -c -
           bash /tmp/b.sh 2>&1 | tail -80
 
       - name: Dump log
